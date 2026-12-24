@@ -15,6 +15,7 @@ import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
+import { isWayland } from "./wayland";
 import { FileWriter } from "./host-files/FileWriter";
 
 if (!app.requestSingleInstanceLock()) {
@@ -23,6 +24,9 @@ if (!app.requestSingleInstanceLock()) {
 
 if (process.platform !== "darwin") {
   app.disableHardwareAcceleration();
+}
+if (isWayland) {
+  app.commandLine.appendSwitch("ozone-platform", "wayland");
 }
 app.enableSandbox();
 let tray: AppTray;
@@ -94,38 +98,19 @@ let tray: AppTray;
         const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
         // eslint-disable-next-line no-new
         new OverlayVisibility(eventPipe, overlay, gameConfig);
-        const shortcuts = await Shortcuts.create(
-          logger,
-          overlay,
-          poeWindow,
-          gameConfig,
-          eventPipe,
-        );
+        const shortcuts = new Shortcuts(logger, overlay, eventPipe);
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",
           (cfg) => {
-            overlay.updateOpts(
-              cfg.overlayKey,
-              cfg.windowTitle,
-              cfg.hideOverlayOnBlur,
-            );
-            shortcuts.updateActions(
-              cfg.shortcuts,
-              cfg.stashScroll,
-              cfg.logKeys,
-              cfg.restoreClipboard,
-              cfg.language,
-            );
-            shortcuts.updateDelay(cfg.initialDelay);
+            overlay.updateOpts(cfg.windowTitle, cfg.hideOverlayOnBlur);
+            shortcuts.update(cfg.globalShortcuts, cfg.restoreClipboard);
             gameLogWatcher.restart(cfg.clientLog ?? "", cfg.readClientLog);
             gameConfig.readConfig(cfg.gameConfig ?? "");
             appUpdater.checkAtStartup();
-            tray.overlayKey = cfg.overlayKey;
             fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
           },
         );
-        uIOhook.start();
-        console.log("uIOhook started");
+        if (!isWayland) uIOhook.start();
         const port = await startServer(appUpdater, logger);
         // TODO: move up (currently crashes)
         logger.write(`info ${os.type()} ${os.release} / v${app.getVersion()}`);

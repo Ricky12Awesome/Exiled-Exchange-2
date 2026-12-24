@@ -1,5 +1,6 @@
+import { isWayland } from "../wayland";
 import path from "path";
-import { BrowserWindow, dialog, shell, Menu } from "electron";
+import { BrowserWindow, dialog, shell, Menu, screen } from "electron";
 import {
   OverlayController,
   OVERLAY_WINDOW_OPTS,
@@ -12,7 +13,6 @@ export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
   private window?: BrowserWindow;
-  private overlayKey: string = "Shift + Space";
   private isOverlayKeyUsed = false;
   private shouldShowOverlay = true;
   private hideOverlayOnBlur = false;
@@ -43,14 +43,20 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
-      width: 800,
-      height: 600,
+      // On Wayland there is no later X11 attach event to size the overlay.
+      ...(isWayland
+        ? { ...screen.getPrimaryDisplay().size, resizable: true }
+        : { width: 800, height: 600 }),
       webPreferences: {
         allowRunningInsecureContent: false,
         webviewTag: true,
         spellcheck: false,
       },
     });
+
+    if (isWayland) {
+      this.window.on("blur", this.assertGameActive);
+    }
 
     this.window.setMenu(
       Menu.buildFromTemplate([
@@ -83,18 +89,19 @@ export class OverlayWindow {
       return;
     }
 
-    if (process.env.VITE_DEV_SERVER_URL) {
-      this.window.loadURL(url);
-      this.window.webContents.openDevTools({ mode: "detach", activate: false });
-    } else {
-      this.window.loadURL(url);
-    }
+    this.window.loadURL(url);
   }
 
   assertOverlayActive = () => {
     if (!this.isInteractable) {
       this.isInteractable = true;
 
+      if (isWayland) {
+        // Native Wayland games cannot be attached by X11 window title.
+        this.window?.show();
+        this.handlePoeWindowActiveChange(false);
+        return;
+      }
       this.onOverlayActive();
 
       OverlayController.activateOverlay();
@@ -105,6 +112,11 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
+      if (isWayland) {
+        this.window?.hide();
+        this.handlePoeWindowActiveChange(false);
+        return;
+      }
       OverlayController.focusTarget();
       this.poeWindow.isActive = true;
 
@@ -121,12 +133,8 @@ export class OverlayWindow {
     }
   };
 
-  updateOpts(
-    overlayKey: string,
-    windowTitle: string,
-    hideOverlayOnBlur: boolean,
-  ) {
-    this.overlayKey = overlayKey;
+  updateOpts(windowTitle: string, hideOverlayOnBlur: boolean) {
+    if (isWayland) return;
     this.poeWindow.attach(this.window, windowTitle);
     this.hideOverlayOnBlur = hideOverlayOnBlur;
   }
@@ -157,11 +165,6 @@ export class OverlayWindow {
       case "Ctrl + W": {
         event.preventDefault();
         process.nextTick(this.assertGameActive);
-        break;
-      }
-      case this.overlayKey: {
-        event.preventDefault();
-        process.nextTick(this.toggleActiveState);
         break;
       }
     }

@@ -42,7 +42,6 @@
             :placeholder="t('stash_search.friendly_name')"
             class="col-start-2 rounded bg-gray-900 px-1 leading-6"
           />
-          <hotkey-input v-model="entry.hotkey" />
         </div>
       </template>
     </dnd-container>
@@ -56,13 +55,12 @@
 import { defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import DndContainer from "vuedraggable";
-import HotkeyInput from "../settings/HotkeyInput.vue";
 import { configProp, configModelValue } from "../settings/utils.js";
 import type { StashSearchWidget } from "./widget.js";
 
 export default defineComponent({
   name: "stash_search.name",
-  components: { DndContainer, HotkeyInput },
+  components: { DndContainer },
   props: configProp<StashSearchWidget>(),
   setup(props) {
     const { t } = useI18n();

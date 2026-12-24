@@ -1,13 +1,14 @@
 import { reactive as deepReactive, shallowRef, toRaw } from "vue";
 import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
-import { HostConfig, ShortcutAction } from "@ipc/types";
+import { HostConfig } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import { globalShortcuts } from "./settings/global-shortcuts";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -718,160 +719,19 @@ function upgradeConfig(_config: Config): Config {
 }
 
 function getConfigForHost(): HostConfig {
-  const actions: ShortcutAction[] = [];
-
   const config = AppConfig();
-  const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
-  if (priceCheck.hotkey) {
-    actions.push({
-      shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
-      action: { type: "copy-item", target: "price-check", focusOverlay: false },
-      keepModKeys: true,
-    });
-  }
-  if (priceCheck.hotkeyLocked) {
-    actions.push({
-      shortcut: priceCheck.hotkeyLocked,
-      action: { type: "copy-item", target: "price-check", focusOverlay: true },
-    });
-  }
-  actions.push({
-    shortcut: config.overlayKey,
-    action: { type: "toggle-overlay" },
-  });
-  const itemCheck = AppConfig("item-check") as ItemCheckWidget;
-  if (itemCheck.wikiKey) {
-    actions.push({
-      shortcut: itemCheck.wikiKey,
-      action: { type: "copy-item", target: "open-wiki" },
-    });
-  }
-  if (itemCheck.craftOfExileKey) {
-    actions.push({
-      shortcut: itemCheck.craftOfExileKey,
-      action: { type: "copy-item", target: "open-craft-of-exile" },
-    });
-  }
-  if (itemCheck.filterBladeKey) {
-    actions.push({
-      shortcut: itemCheck.filterBladeKey,
-      action: { type: "copy-item", target: "open-filterblade" },
-    });
-  }
-  if (itemCheck.poedbKey) {
-    actions.push({
-      shortcut: itemCheck.poedbKey,
-      action: { type: "copy-item", target: "open-poedb" },
-    });
-  }
-  if (itemCheck.stashSearchKey) {
-    actions.push({
-      shortcut: itemCheck.stashSearchKey,
-      action: { type: "copy-item", target: "search-similar" },
-    });
-  }
-  if (itemCheck.samePricedKey) {
-    actions.push({
-      shortcut: itemCheck.samePricedKey,
-      action: { type: "copy-item", target: "search-same-priced" },
-    });
-  }
-  if (itemCheck.hotkey) {
-    actions.push({
-      shortcut: itemCheck.hotkey,
-      action: { type: "copy-item", target: "item-check", focusOverlay: true },
-    });
-  }
   const library = AppConfig("library") as LibraryWidget;
-  if (library.logItemKey) {
-    actions.push({
-      shortcut: library.logItemKey,
-      keepModKeys: true,
-      action: { type: "copy-item", target: "log-item" },
-    });
-  }
-
-  const delveGrid = AppConfig("delve-grid") as widget.DelveGridWidget;
-  if (delveGrid.toggleKey) {
-    actions.push({
-      shortcut: delveGrid.toggleKey,
-      action: { type: "trigger-event", target: "delve-grid" },
-      keepModKeys: true,
-    });
-  }
-  for (const command of config.commands) {
-    if (command.hotkey) {
-      actions.push({
-        shortcut: command.hotkey,
-        action: {
-          type: "paste-in-chat",
-          text: command.text,
-          send: command.send,
-        },
-      });
-    }
-  }
-  for (const widget of config.widgets) {
-    if (widget.wmType === "stash-search") {
-      const stashSearch = widget as StashSearchWidget;
-      if (!stashSearch.enableHotkeys) continue;
-
-      for (const entry of stashSearch.entries) {
-        if (entry.hotkey) {
-          actions.push({
-            shortcut: entry.hotkey,
-            action: { type: "stash-search", text: entry.text },
-          });
-        }
-      }
-    } else if (widget.wmType === "timer") {
-      const stopwatch = widget as widget.StopwatchWidget;
-      if (stopwatch.toggleKey) {
-        actions.push({
-          shortcut: stopwatch.toggleKey,
-          keepModKeys: true,
-          action: {
-            type: "trigger-event",
-            target: `stopwatch-start-stop:${widget.wmId}`,
-          },
-        });
-      }
-      if (stopwatch.resetKey) {
-        actions.push({
-          shortcut: stopwatch.resetKey,
-          keepModKeys: true,
-          action: {
-            type: "trigger-event",
-            target: `stopwatch-reset:${widget.wmId}`,
-          },
-        });
-      }
-    } else if (widget.wmType === "item-search") {
-      const itemSearch = widget as ItemSearchWidget;
-      if (itemSearch.ocrGemsKey) {
-        actions.push({
-          shortcut: itemSearch.ocrGemsKey,
-          keepModKeys: true,
-          action: { type: "ocr-text", target: "heist-gems" },
-        });
-      }
-    }
-  }
 
   return {
-    shortcuts: actions,
+    globalShortcuts: globalShortcuts(config),
     restoreClipboard: config.restoreClipboard,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,
-    stashScroll: config.stashScroll,
-    overlayKey: config.overlayKey,
-    logKeys: config.logKeys,
     windowTitle: config.windowTitle,
     language: config.language,
     readClientLog: config.readClientLog,
     libraryAlpha: config.enableAlphas && config.alphas.includes("library"),
     libraryOutputPath: library.libraryOutputPath,
-    initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
   };
 }

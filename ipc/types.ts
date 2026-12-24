@@ -1,23 +1,20 @@
 export interface HostConfig {
-  shortcuts: ShortcutAction[];
+  globalShortcuts: GlobalShortcut[];
   restoreClipboard: boolean;
   clientLog: string | null;
   gameConfig: string | null;
-  stashScroll: boolean;
-  overlayKey: string;
-  logKeys: boolean;
   windowTitle: string;
   language: string;
   readClientLog: boolean;
   libraryAlpha: boolean;
   libraryOutputPath: string | null;
-  initialDelay: number;
   hideOverlayOnBlur: boolean;
 }
 
-export interface ShortcutAction {
-  shortcut: string;
-  keepModKeys?: true;
+// Keys are assigned in desktop settings, not in the app.
+export interface GlobalShortcut {
+  id: string;
+  name: string;
   action:
     | {
         type: "copy-item";
@@ -25,27 +22,11 @@ export interface ShortcutAction {
         target: string;
       }
     | {
-        type: "ocr-text";
-        target: "heist-gems";
-      }
-    | {
         type: "trigger-event";
         target: string;
       }
     | {
-        type: "stash-search";
-        text: string;
-      }
-    | {
         type: "toggle-overlay";
-      }
-    | {
-        type: "paste-in-chat";
-        text: string;
-        send: boolean;
-      }
-    | {
-        type: "test-only";
       };
 }
 
@@ -212,7 +193,7 @@ type IpcReparseLog = Event<"CLIENT->MAIN::re-parse-log">;
 
 type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 
-// Hotkeyable actions are defined in `ShortcutAction`.
+// Hotkeyable actions are defined in `GlobalShortcut`.
 // Actions below are triggered by user interaction with the UI.
 type IpcUserAction = Event<
   "CLIENT->MAIN::user-action",
