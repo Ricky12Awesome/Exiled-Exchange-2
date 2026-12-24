@@ -10,7 +10,28 @@
 > This is wayland only and uses global shortcuts to trigger the overlay, which means you need to manually configure the shortcut depending on your DE
 
 > Given that these are **global** shortcuts, these work even outside of poe2 since wayland has no way of detecting your focused window (its WM/DE specific and no universal way of doing so)
+## For Hyprland Users
+Add this to your hyprland config, this make binds ONLY works when poe2 (steam version) is focused
 
+this does not do every bind, just the two most important ones
+```lua
+local ee2 = "io.github.Kvan7.ExiledExchange2:"
+local ee2_binds = {
+  hl.bind("CTRL + ALT + D", hl.dsp.global(ee2 .. "price-check")),
+  hl.bind("SHIFT + SPACE", hl.dsp.global(ee2 .. "toggle-overlay")),
+}
+
+local function update_ee2_binds(window)
+  local class = window and window.class
+  local active = class == "steam_app_2694490" or class == "exiled-exchange-2"
+  for _, bind in ipairs(ee2_binds) do
+    bind:set_enabled(active)
+  end
+end
+
+hl.on("window.active", update_ee2_binds)
+update_ee2_binds(hl.get_active_window())
+```
 ----------------------
 Path of Exile 2 overlay program for price checking items, among many other loved features.
 
