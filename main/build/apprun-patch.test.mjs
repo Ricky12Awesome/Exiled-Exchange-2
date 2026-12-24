@@ -13,6 +13,6 @@ export default function (ctx) {
 
   assert.equal(
     stdout,
-    'args=("$@" "--ozone-platform=auto")\n',
+    'args=("$@" "--ozone-platform=wayland")\n',
     "AppImage contains non patched AppRun file.")
 }
