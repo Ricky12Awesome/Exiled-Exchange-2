@@ -1,6 +1,19 @@
 <template>
   <div class="flex max-w-md flex-col gap-4 p-2">
-    <HotkeysGeneric :hotkeys="hotkeys" />
+    <div class="flex">
+      <span class="flex-1">{{ t("stopwatch.toggle_key") }}</span>
+      <GlobalShortcutId
+        :shortcut-id="`stopwatch-start-stop-${configWidget.wmId}`"
+        class="w-64"
+      />
+    </div>
+    <div class="flex">
+      <span class="flex-1">{{ t("stopwatch.reset_key") }}</span>
+      <GlobalShortcutId
+        :shortcut-id="`stopwatch-reset-${configWidget.wmId}`"
+        class="w-64"
+      />
+    </div>
   </div>
 </template>
 
@@ -11,22 +24,12 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { configProp, _configModelValue } from "../settings/utils.js";
+import { useI18n } from "vue-i18n";
+import { configProp } from "../settings/utils.js";
 import type { StopwatchWidget } from "@/web/overlay/interfaces";
+import GlobalShortcutId from "../settings/GlobalShortcutId.vue";
 
-import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
+defineProps(configProp<StopwatchWidget>());
 
-const props = defineProps(configProp<StopwatchWidget>());
-
-const hotkeys = computed<HotkeySchema[]>(() => [
-  {
-    translationKey: "stopwatch.toggle_key",
-    config: _configModelValue(props.configWidget, "toggleKey"),
-  },
-  {
-    translationKey: "stopwatch.reset_key",
-    config: _configModelValue(props.configWidget, "resetKey"),
-  },
-]);
+const { t } = useI18n();
 </script>

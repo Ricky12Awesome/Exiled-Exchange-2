@@ -1,9 +1,23 @@
 // @ts-check
 import child_process from 'child_process'
+import { mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import electron from 'electron'
 import esbuild from 'esbuild'
 
 const isDev = !process.argv.includes('--prod')
+
+if (process.platform === 'linux') {
+  mkdirSync('dist', { recursive: true })
+  const xml = 'src/wayland/ext-data-control-v1.xml'
+  child_process.execFileSync('wayland-scanner', ['client-header', xml, 'dist/ext-data-control-v1.h'])
+  child_process.execFileSync('wayland-scanner', ['private-code', xml, 'dist/ext-data-control-v1.c'])
+  child_process.execFileSync('cc', [
+    '-shared', '-fPIC', '-O2', '-Idist', '-I' + resolve(dirname(process.execPath), '../include/node'),
+    'src/wayland/copy.c', 'dist/ext-data-control-v1.c', '-lwayland-client',
+    '-o', 'dist/wayland-copy.node'
+  ], { stdio: 'inherit' })
+}
 
 const electronRunner = (() => {
   /** @type {child_process.ChildProcess | null} */
@@ -14,9 +28,6 @@ const electronRunner = (() => {
 
       if (handle) handle.kill()
       const args = ['.']
-      if (process.platform === 'linux') {
-        args.unshift('--ozone-platform', 'x11')
-      }
       handle = child_process.spawn(String(electron), args, {
         stdio: 'inherit'
       })
@@ -36,7 +47,7 @@ const mainContext = await esbuild.context({
   bundle: true,
   minify: !isDev,
   platform: 'node',
-  external: ['electron', 'uiohook-napi', 'electron-overlay-window'],
+  external: ['@particle/dbus-next', './wayland-copy.node', 'electron', 'uiohook-napi', 'electron-overlay-window'],
   outfile: 'dist/main.js',
   define: {
     'process.env.STATIC': (isDev) ? '"../build/icons"' : '"."',

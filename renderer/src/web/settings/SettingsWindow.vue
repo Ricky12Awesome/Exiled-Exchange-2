@@ -127,8 +127,7 @@ import type {
   WidgetSpec,
 } from "@/web/overlay/interfaces";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
-import SettingsHotkeys from "./hotkeys.vue";
-import SettingsChat from "./chat.vue";
+import SettingsHotkeys from "./GlobalShortcutList.vue";
 import SettingsGeneral from "./general.vue";
 import SettingsAbout from "./about.vue";
 import SettingsPricecheck from "../price-check/settings-price-check.vue";
@@ -138,7 +137,6 @@ import SettingsDebug from "./debug.vue";
 import SettingsMaps from "../map-check/settings-maps.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
-import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
@@ -344,13 +342,11 @@ function menuByType(type?: string) {
       return [[SettingsItemcheck, SettingsMaps]];
     case "price-check":
       return [[SettingsPricecheck]];
-    case "item-search":
-      return [[SettingsItemSearch]];
     case "library":
       return [[SettingsLibrary]];
     default:
       return [
-        [SettingsHotkeys, SettingsChat],
+        [SettingsHotkeys],
         [SettingsGeneral],
         [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
         [SettingsLeveling],

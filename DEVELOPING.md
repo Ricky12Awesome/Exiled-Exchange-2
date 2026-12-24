@@ -27,6 +27,21 @@ npm install
 npm run dev
 ```
 
+On Linux, the main build needs a C compiler, Node headers, Linux input headers,
+and Wayland client development files (including wayland-scanner).
+
+Shortcuts are registered through the Global Shortcuts portal under
+`io.github.Kvan7.ExiledExchange2`. The app creates a hidden desktop entry for
+portal identification if needed. Keys cannot be set in the app: Settings >
+Hotkeys lists the shortcut IDs, and keys are assigned to them in the desktop's
+own settings. The list is in `renderer/src/web/settings/global-shortcuts.ts`.
+
+Chat commands and stash search are not available, because they would type into
+whichever window has focus.
+
+Copying sends Ctrl+C to the focused application through Linux `uinput`,
+so it needs `ext_data_control_manager_v1` and write access to `/dev/uinput`.
+
 ## Formatting
 
 ```shell

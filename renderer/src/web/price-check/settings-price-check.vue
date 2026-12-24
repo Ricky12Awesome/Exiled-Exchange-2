@@ -187,19 +187,10 @@
       <div class="mx-2 mb-2">
         <div class="mb-1 flex-1">{{ t(":auto_search") }}</div>
         <div class="mb-4 flex">
-          <ui-toggle
-            v-if="hotkeyQuick"
-            v-model="smartInitialSearch"
-            class="mr-6"
-          >
-            <span class="rounded bg-gray-900 px-2 text-gray-500">{{
-              hotkeyQuick
-            }}</span>
-          </ui-toggle>
-          <ui-toggle v-if="hotkeyLocked" v-model="lockedInitialSearch">
-            <span class="rounded bg-gray-900 px-2 text-gray-500">{{
-              hotkeyLocked
-            }}</span>
+          <ui-toggle v-model="lockedInitialSearch">
+            <span class="rounded bg-gray-900 px-2 text-gray-500"
+              >price-check</span
+            >
           </ui-toggle>
         </div>
       </div>
@@ -218,19 +209,6 @@
     </div>
 
     <ui-collapsable :title="t(':warn_advanced')" :start-open="false">
-      <div class="mx-2 mb-2">
-        <div class="mb-1 flex-1">{{ t(":initial_delay") }}</div>
-        <div class="flex">
-          <div class="mr-6 flex">
-            <input
-              v-model.number="initialDelay"
-              class="font-poe mb-1 block w-16 rounded bg-gray-900 px-1 text-center"
-            />
-            <span class="ml-2">{{ t("milliseconds") }}</span>
-          </div>
-        </div>
-      </div>
-
       <!-- keep this at bottom -->
       <div class="mx-2 mb-2">
         <div class="mb-1 flex-1 border-b">{{ t(":saved_augments") }}</div>
@@ -331,16 +309,6 @@ export default defineComponent({
         () => configWidget.value,
         "collapseListings",
       ),
-      hotkeyQuick: computed(() =>
-        configWidget.value.hotkey
-          ? `${configWidget.value.hotkeyHold} + ${configWidget.value.hotkey}`
-          : null,
-      ),
-      hotkeyLocked: computed(() => configWidget.value.hotkeyLocked),
-      smartInitialSearch: configModelValue(
-        () => configWidget.value,
-        "smartInitialSearch",
-      ),
       lockedInitialSearch: configModelValue(
         () => configWidget.value,
         "lockedInitialSearch",
@@ -389,16 +357,6 @@ export default defineComponent({
         () => configWidget.value,
         "alwaysShowTier",
       ),
-      initialDelay: computed<number>({
-        get() {
-          return configWidget.value.initialDelay;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.initialDelay = Math.min(Math.max(value, 5), 400);
-        },
-      }),
       getAugmentNameByRef,
       onlineFilter: {
         get league() {

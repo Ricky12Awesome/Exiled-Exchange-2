@@ -10,12 +10,12 @@
     <div
       v-if="!isBrowserShown"
       class="layout-column shrink-0"
-      style="width: var(--game-panel)"
+      style="width: clamp(0px, 100% - 28.75rem, var(--game-panel))"
     ></div>
     <div
       id="price-window"
       class="layout-column pointer-events-auto shrink-0 text-gray-200"
-      style="width: 28.75rem"
+      style="width: min(28.75rem, 100%)"
     >
       <AppTitleBar
         @close="closePriceCheck"
@@ -60,7 +60,11 @@
           :position="checkPosition"
           style="z-index: -1"
         />
-        <template v-if="item?.isErr()">
+        <ui-error-box v-if="!item" class="m-4">
+          <template #name>{{ t("item.copy_failed") }}</template>
+          <p>{{ t("item.copy_failed_help") }}</p>
+        </ui-error-box>
+        <template v-else-if="item.isErr()">
           <ui-error-box class="m-4">
             <template #name>{{ t(item.error.name) }}</template>
             <template #actions
@@ -294,6 +298,10 @@ export default defineComponent({
       checkPosition.value = e.position;
       advancedCheck.value = e.focusOverlay;
       performance.mark("price-check-start-handling-item");
+      if (!e.clipboard && !e.item) {
+        item.value = null;
+        return;
+      }
       item.value = handleItemPaste({
         clipboard: e.clipboard,
         item: e.item as ParsedItem,
@@ -363,7 +371,6 @@ export default defineComponent({
     const isBrowserShown = computed(() =>
       props.config.wmFlags.includes("has-browser"),
     );
-    const overlayKey = computed(() => AppConfig().overlayKey);
     const showCheckPos = computed(
       () => wm.active.value && props.config.showCursor,
     );
@@ -443,7 +450,7 @@ export default defineComponent({
       item,
       advancedCheck,
       handleIdentification,
-      overlayKey,
+      overlayKey: "toggle-overlay",
       isLeagueSelected,
       openLeagueSelection,
     };

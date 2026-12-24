@@ -6,9 +6,6 @@
     >
       <div class="flex items-center justify-between gap-4 p-1 text-gray-100">
         <span class="truncate">{{ config.wmTitle || "Untitled" }}</span>
-        <ui-toggle v-if="hasHotkeys" v-model="config.enableHotkeys">{{
-          t("stash_search.enable_keys")
-        }}</ui-toggle>
       </div>
       <div class="flex min-h-0 flex-col gap-y-1 overflow-y-auto">
         <button
@@ -18,11 +15,6 @@
           :class="$style.searchBtn"
         >
           <span>{{ entry.name || entry.text }}</span>
-          <span
-            v-if="entry.hotkey && config.enableHotkeys"
-            :class="$style.hotkey"
-            >{{ entry.hotkey }}</span
-          >
         </button>
       </div>
     </div>
@@ -94,14 +86,11 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { inject, computed, watch } from "vue";
-import { useI18n } from "vue-i18n";
+import { inject } from "vue";
 import { MainProcess } from "@/web/background/IPC";
-import { pushHostConfig } from "@/web/Config";
 import type { WidgetManager } from "../overlay/interfaces.js";
 
 import Widget from "../overlay/Widget.vue";
-import UiToggle from "@/web/ui/UiToggle.vue";
 
 const props = defineProps<{
   config: StashSearchWidget;
@@ -134,19 +123,6 @@ function stashSearch(text: string) {
     payload: { action: "stash-search", text },
   });
 }
-
-const hasHotkeys = computed(() =>
-  props.config.entries.some((entry) => entry.hotkey != null),
-);
-
-watch(
-  () => props.config.enableHotkeys,
-  () => {
-    pushHostConfig();
-  },
-);
-
-const { t } = useI18n();
 </script>
 
 <style lang="postcss" module>
@@ -164,13 +140,5 @@ const { t } = useI18n();
   &:hover {
     @apply bg-gray-700;
   }
-}
-
-.hotkey {
-  text-align: center;
-  display: inline-block;
-  @apply bg-gray-400 text-black;
-  @apply rounded;
-  @apply ml-1 px-1;
 }
 </style>

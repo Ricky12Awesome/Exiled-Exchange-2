@@ -18,17 +18,6 @@
         :is="registry.getWidgetComponent(widget.wmType)"
       />
     </template>
-    <pre
-      v-if="showLogs"
-      class="widget-default-style mx-auto mt-6 overflow-hidden p-4"
-      style="
-        max-width: 38rem;
-        z-index: 999;
-        position: absolute;
-        left: 0;
-        right: 0;
-      "
-      >{{ logs }}</pre>
     <loading-animation />
     <div
       v-if="showEditingNotification"
@@ -275,7 +264,6 @@ export default defineComponent({
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
-      if (AppConfig().logKeys) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });
@@ -378,15 +366,6 @@ export default defineComponent({
       }
     });
 
-    function sliceLastLines(text: string, numLines: number) {
-      let lfIndex = text.length - 1;
-      for (let i = 0; i < numLines; i++) {
-        lfIndex = text.lastIndexOf("\n", lfIndex - 1);
-        if (lfIndex === -1) return text;
-      }
-      return text.slice(lfIndex + 1);
-    }
-
     const { t } = useI18n();
 
     return {
@@ -396,11 +375,7 @@ export default defineComponent({
       widgets: computed(() => AppConfig().widgets),
       handleBackgroundClick,
       isVisible,
-      overlayKey: computed(() => AppConfig().overlayKey),
-      get showLogs() {
-        return !active.value && AppConfig().logKeys;
-      },
-      logs: computed(() => sliceLastLines(Host.logs.value, 11)),
+      overlayKey: "toggle-overlay",
       showEditingNotification: computed(
         () => !active.value && showEditingNotification.value,
       ),

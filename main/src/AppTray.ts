@@ -3,7 +3,6 @@ import { app, Tray, Menu, shell, nativeImage, dialog } from "electron";
 import type { ServerEvents } from "./server";
 
 export class AppTray {
-  public overlayKey = "Shift + Space";
   private tray: Tray;
   serverPort = 0;
 
@@ -40,7 +39,8 @@ export class AppTray {
         click: () => {
           dialog.showMessageBox({
             title: "Settings",
-            message: `Open Path of Exile 2 and press "${this.overlayKey}". Click on the button with cog icon there.`,
+            message:
+              "Open Path of Exile 2 and press your overlay shortcut. Click on the button with cog icon there.",
           });
         },
       },

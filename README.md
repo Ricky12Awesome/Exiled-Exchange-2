@@ -5,6 +5,13 @@
 [![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/kvan7/exiled-exchange-2/latest/dev?style=plastic)](https://github.com/Kvan7/Exiled-Exchange-2/commits/dev/)
 [![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/svg-badge.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
 
+
+# Notice
+> This is wayland only and uses global shortcuts to trigger the overlay, which means you need to manually configure the shortcut depending on your DE
+
+> Given that these are **global** shortcuts, these work even outside of poe2 since wayland has no way of detecting your focused window (its WM/DE specific and no universal way of doing so)
+
+----------------------
 Path of Exile 2 overlay program for price checking items, among many other loved features.
 
 Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade).
